@@ -7,6 +7,8 @@ from app.main import app
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv('MINTSTAY_DB_DIR',str(tmp_path))
     monkeypatch.setenv('MINTSTAY_SEED','0')
+    monkeypatch.setenv('MINTSTAY_ADMIN_EMAIL','admin@example.com')
+    monkeypatch.setenv('MINTSTAY_ADMIN_PASSWORD','AdminTest123')
     with TestClient(app) as c:
         yield c
 
@@ -14,8 +16,9 @@ def setup_customer_and_room(c):
     register=c.post('/users/register',json={'name':'Тест','email':'study@example.com','password':'StrongPassword123'})
     assert register.status_code==201, register.text
     token=c.post('/users/login',json={'email':'study@example.com','password':'StrongPassword123'}).json()['token']
-    hotel=c.post('/catalog/hotels',json={'name':'Учебная гостиница','city':'Уфа','address':'Тестовая, 1'}).json()
-    room=c.post('/catalog/rooms',json={'hotel_id':hotel['id'],'name':'Стандарт','capacity':2,'price_per_night':3000}).json()
+    admin={'X-Session-Token':c.post('/users/login',json={'email':'admin@example.com','password':'AdminTest123'}).json()['token']}
+    hotel=c.post('/catalog/hotels',headers=admin,json={'name':'Учебная гостиница','city':'Уфа','address':'Тестовая, 1'}).json()
+    room=c.post('/catalog/rooms',headers=admin,json={'hotel_id':hotel['id'],'name':'Стандарт','capacity':2,'price_per_night':3000}).json()
     return {'X-Session-Token':token},hotel,room
 
 def test_five_contexts_and_health(client):

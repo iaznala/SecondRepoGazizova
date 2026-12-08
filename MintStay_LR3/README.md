@@ -21,3 +21,19 @@ uvicorn app.main:app --reload --port 8080
 Проверка записей: `python -c "import sqlite3; c=sqlite3.connect('data/booking.sqlite3'); print(c.execute('SELECT id,room_id,total_price,status FROM bookings').fetchall())"`
 
 Панель UX и локальный экспорт JSONL сохранены из ПЧМИ; они не отправляют журнал автоматически в API. API UX-тестирования из ЛР2 сохранён отдельно. Учебная реализация не предназначена для публичного развёртывания.
+
+## Итоговая версия
+
+Установка: `python -m pip install -r requirements.txt`, проверка: `python -m pytest -v`.
+Запуск из Git Bash: `python -m uvicorn app.main:app --reload --port 8080`.
+Главная: http://127.0.0.1:8080/ ; Swagger: /docs ; отдельный рабочий кабинет: /workspace.
+Для создания учебного администратора перед первым запуском задайте переменные:
+
+```bash
+export MINTSTAY_ADMIN_EMAIL=admin@example.com
+export MINTSTAY_ADMIN_PASSWORD=MintStayAdmin2026
+```
+
+Используйте только учебные данные. Администратор создаётся при запуске, существующий аккаунт не перезаписывается. Для сотрудника зарегистрируйте отдельного пользователя и назначьте роль staff с hotel_id через кабинет администратора. UX-операции доступны в отдельном кабинете по прямой ссылке. Для Docker остановите локальный сервер, затем `docker compose up --build -d`, `docker compose ps`, `docker compose logs mintstay`. Данные сохраняются в ./data; `docker compose down` не удаляет их. Не публикуйте .env и data.
+
+Ограничения: пять контекстов работают в одном процессе FastAPI, не в отдельных микросервисах. Платёж и возврат моделируются синхронно, реального провайдера, webhook и PMS нет. Рабочий кабинет использует JSON-формы, а UX-события вводятся вручную. Jinja формирует базовый HTML и страницы, интерактивные пользовательские экраны обновляются JavaScript через API. Docker и браузер требуют проверки на целевом ПК. Для учебного локального запуска; не для публичного размещения.

@@ -41,3 +41,16 @@ class StartTest(BaseModel):
 class RecordEvent(BaseModel):
     action: str = Field(min_length=1)
     outcome: str = Field(min_length=1)
+
+from typing import Literal
+class UserChange(BaseModel):
+    role: Literal['client','staff','admin']
+    status: Literal['active','blocked']
+    hotel_id: str | None = None
+class RoomChange(BaseModel):
+    name: str = Field(min_length=1)
+    capacity: int = Field(ge=1)
+    price_per_night: int = Field(ge=1)
+    status: Literal['active','inactive']
+class BookingChange(BaseModel):
+    status: Literal['completed','cancelled']

@@ -14,3 +14,6 @@ def record(session_id:str,data:RecordEvent):return testing.record(session_id,dat
 def finish(session_id:str):return testing.finish(session_id)
 @router.get('/sessions/{session_id}/export',response_class=PlainTextResponse)
 def export(session_id:str):return testing.export(session_id)
+@router.get('/sessions/{session_id}/report',response_class=PlainTextResponse)
+def report(session_id:str):
+    return testing.report(session_id)

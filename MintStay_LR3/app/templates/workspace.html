@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<main class="panel"><h1>Рабочий кабинет</h1><a href="/">Вернуться к поиску</a><p>Учебные операции администратора, сотрудника и исследователя.</p>
+<label>Операция <select id="operation"></select></label><p id="hint"></p><label>Идентификатор <input id="identifier"></label><label>JSON данных <textarea id="payload" rows="8" style="width:100%"></textarea></label><button id="run" class="primary">Выполнить</button><pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></main>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', path='workspace.js') }}"></script>{% endblock %}

@@ -20,3 +20,10 @@ def hotels(city=None):
 
 def rooms(hotel_id):
     return many('catalog','SELECT * FROM rooms WHERE hotel_id=?',(hotel_id,))
+
+
+def available(room_id,check_in,check_out,guests):
+    if check_out<=check_in or guests<1: raise HTTPException(422,'Invalid dates or guests')
+    room=one('catalog','SELECT * FROM rooms WHERE id=?',(room_id,))
+    if not room: raise HTTPException(404,'Room not found')
+    return room['status']=='active' and room['capacity']>=guests and not one('booking',"SELECT id FROM bookings WHERE room_id=? AND status IN ('pending','confirmed') AND check_in<? AND check_out>?",(room_id,check_out.isoformat(),check_in.isoformat())) and not one('catalog','SELECT room_id FROM room_availability WHERE room_id=? AND date>=? AND date<? AND is_available=0',(room_id,check_in.isoformat(),check_out.isoformat()))

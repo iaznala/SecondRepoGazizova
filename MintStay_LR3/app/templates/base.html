@@ -1,0 +1,4 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }}</title><link rel="stylesheet" href="{{ url_for('static', path='style.css') }}"></head><body>
+<div class="shell"><header><button class="brand" id="homeBrand">MintStay</button><span class="subtitle">Система бронирования гостиниц</span><nav><button data-route="home">Поиск</button><button data-route="bookings">Мои бронирования</button><button data-route="login" id="loginNav">Войти</button></nav></header>
+{% block content %}{% endblock %}<footer>© {{ year }} MintStay · Учебный интерактивный прототип · Оплата и бронирования демонстрационные</footer></div>
+{% block scripts %}{% endblock %}</body></html>

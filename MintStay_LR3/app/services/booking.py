@@ -12,13 +12,16 @@ def create(data, user_id):
         raise HTTPException(422,'Consent required')
     if data.guests > room['capacity']:
         raise HTTPException(422,'Too many guests')
-    if many('booking', '''SELECT id FROM bookings WHERE room_id=? AND status IN ('pending','confirmed') AND check_in<? AND check_out>?''', (data.room_id,data.check_out.isoformat(),data.check_in.isoformat())):
-        raise HTTPException(409,'Room unavailable for selected dates')
-    bid=uid();ts=now()
-    nights=(data.check_out-data.check_in).days
-    execute('booking','INSERT INTO bookings VALUES (?,?,?,?,?,?,?,?,?,?)',(bid,user_id,room['hotel_id'],room['id'],data.check_in.isoformat(),data.check_out.isoformat(),data.guests,nights*room['price_per_night'],'pending',ts))
-    execute('booking','INSERT INTO booking_guests VALUES (?,?,?,?,?)',(bid,data.guest_name,data.phone,data.email,ts))
-    execute('booking','INSERT INTO status_history VALUES (?,?,?,?,?)',(uid(),bid,None,'pending',ts))
+    from app.db import connect
+    from app.services.catalog import available
+    bid=uid();ts=now(); nights=(data.check_out-data.check_in).days
+    with connect('booking') as c:
+        c.execute('BEGIN IMMEDIATE')
+        if not available(data.room_id,data.check_in,data.check_out,data.guests):
+            raise HTTPException(409,'Room unavailable for selected dates')
+        c.execute('INSERT INTO bookings VALUES (?,?,?,?,?,?,?,?,?,?)',(bid,user_id,room['hotel_id'],room['id'],data.check_in.isoformat(),data.check_out.isoformat(),data.guests,nights*room['price_per_night'],'pending',ts))
+        c.execute('INSERT INTO booking_guests VALUES (?,?,?,?,?)',(bid,data.guest_name,data.phone,data.email,ts))
+        c.execute('INSERT INTO status_history VALUES (?,?,?,?,?)',(uid(),bid,None,'pending',ts))
     return one('booking','SELECT * FROM bookings WHERE id=?',(bid,))
 
 def user_bookings(user_id):

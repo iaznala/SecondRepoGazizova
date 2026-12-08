@@ -41,3 +41,37 @@ def authenticated(token):
     if not user or user['status']!='active':
         raise HTTPException(401, 'Invalid session')
     return user
+
+
+def seed_admin():
+    import os
+    email=os.getenv('MINTSTAY_ADMIN_EMAIL'); password=os.getenv('MINTSTAY_ADMIN_PASSWORD')
+    if email and password and len(password)>=8:
+        execute('identity','INSERT OR IGNORE INTO users VALUES (?,?,?,?,?,?,?)',(uid(),'Администратор',email.lower(),password_hash(password),'admin','active',now()))
+
+def require(token,*roles):
+    user=authenticated(token)
+    if user['role'] not in roles: raise HTTPException(403,'Insufficient permissions')
+    return user
+
+def list_users():
+    from app.repositories.common import many
+    return many('identity','SELECT u.id,u.name,u.email,u.role,u.status,s.hotel_id FROM users u LEFT JOIN hotel_staff s ON s.user_id=u.id')
+
+def change_user(user_id,data,actor):
+    from app.db import connect
+    if user_id==actor['id']: raise HTTPException(409,'Cannot change own account')
+    if data.role=='staff' and not one('catalog','SELECT id FROM hotels WHERE id=?',(data.hotel_id,)):
+        raise HTTPException(422,'Staff hotel required')
+    with connect('identity') as c:
+        if not c.execute('UPDATE users SET role=?,status=? WHERE id=?',(data.role,data.status,user_id)).rowcount: raise HTTPException(404,'User not found')
+        c.execute('DELETE FROM hotel_staff WHERE user_id=?',(user_id,))
+        if data.role=='staff': c.execute('INSERT INTO hotel_staff VALUES (?,?)',(user_id,data.hotel_id))
+        c.execute('INSERT INTO admin_audit VALUES (?,?,?,?,?)',(uid(),actor['id'],user_id,f'{data.role}:{data.status}',now()))
+    return {'id':user_id,'role':data.role,'status':data.status,'hotel_id':data.hotel_id}
+
+def hotel_access(token,hotel_id):
+    user=require(token,'admin','staff')
+    if user['role']=='staff' and not one('identity','SELECT user_id FROM hotel_staff WHERE user_id=? AND hotel_id=?',(user['id'],hotel_id)):
+        raise HTTPException(403,'Hotel access denied')
+    return user

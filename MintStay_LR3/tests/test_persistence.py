@@ -9,7 +9,7 @@ def test_database_and_restart(tmp_path, monkeypatch):
     credentials={'email':'demo@example.com','password':'Test12345'}
     with TestClient(app) as c:
         assert c.get('/').status_code == 200
-        assert c.get('/app.js').status_code == 200
+        assert c.get('/static/app.js').status_code == 200
         assert len(c.get('/catalog/hotels?city=Уфа').json()) == 3
         assert c.post('/users/register',json={**credentials,'name':'Тест'}).status_code == 201
         token=c.post('/users/login',json=credentials).json()['token']
