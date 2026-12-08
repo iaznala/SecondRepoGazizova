@@ -1,0 +1,14 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.prod.example
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+*.db
+*.sqlite
+README.md

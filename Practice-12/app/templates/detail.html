@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}<div class="narrow"><a class="back" href="/ui">← Все мероприятия</a>
+<section class="detail"><div class="eyebrow">КАРТОЧКА МЕРОПРИЯТИЯ</div><h1>{{ event.title }}</h1>
+<div class="location detail-location">⌖ {{ event.location }}</div>
+<p class="detail-description">{{ event.description }}</p>
+<div class="tags">{% for tag in event.tags %}<span class="tag">#{{ tag }}</span>{% endfor %}</div>
+<div class="actions"><a class="button" href="/ui/{{ event.id }}/edit">Редактировать</a>
+<form method="post" action="/ui/{{ event.id }}/delete" onsubmit="return confirm('Удалить это мероприятие?')"><button class="button-danger" type="submit">Удалить</button></form></div>
+</section></div>{% endblock %}

@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Event Planner{% endblock %} · Event Planner</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/styles.css') }}">
+</head>
+<body>
+  <header class="topbar"><div class="wrap nav">
+    <a class="brand" href="/ui"><span class="brand-icon">✳</span> Event Planner</a>
+    <nav><a href="/ui">Мероприятия</a><a href="/docs" target="_blank" rel="noopener">API / Swagger</a></nav>
+    <a class="button button-small" href="/ui/new">+ Новое событие</a>
+  </div></header>
+  <main class="wrap content">{% block content %}{% endblock %}</main>
+  <footer class="footer wrap">Практическая работа №10 · FastAPI + Jinja2 + MongoDB</footer>
+</body>
+</html>
