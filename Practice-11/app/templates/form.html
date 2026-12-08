@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Изменить событие' if mode == 'edit' else 'Новое событие' }}{% endblock %}
+{% block content %}<div class="narrow"><a class="back" href="{{ '/ui/' ~ event.id if event else '/ui' }}">← Назад</a>
+<div class="eyebrow">РЕДАКТОР МЕРОПРИЯТИЙ</div>
+<h1>{{ 'Изменить событие' if mode == 'edit' else 'Новое событие' }}</h1>
+<p class="muted">Заполните сведения о мероприятии. Поля со звёздочкой обязательны.</p>
+<form class="form-card" action="{{ '/ui/' ~ event.id ~ '/edit' if event else '/ui/new' }}" method="post">
+<label for="title">Название *</label><input id="title" name="title" required maxlength="150" value="{{ event.title if event else '' }}" placeholder="Например, встреча разработчиков">
+<label for="location">Место *</label><input id="location" name="location" required value="{{ event.location if event else '' }}" placeholder="Уфа">
+<label for="description">Описание *</label><textarea id="description" name="description" rows="5" required placeholder="Что будет происходить?">{{ event.description if event else '' }}</textarea>
+<label for="tags">Теги <span class="hint">(через запятую)</span></label><input id="tags" name="tags" value="{{ event.tags | join(', ') if event else '' }}" placeholder="fastapi, python, meetup">
+<label for="image">Ссылка на изображение <span class="hint">(необязательно)</span></label><input id="image" name="image" type="url" value="{{ event.image if event else '' }}" placeholder="https://example.com/image.jpg">
+<div class="actions"><button class="button" type="submit">{{ 'Сохранить изменения' if mode == 'edit' else 'Создать событие' }}</button><a class="button-secondary" href="/ui">Отмена</a></div>
+</form></div>{% endblock %}

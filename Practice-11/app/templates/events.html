@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Мероприятия{% endblock %}
+{% block content %}
+<section class="hero"><div class="eyebrow">ПЛАНИРОВЩИК СОБЫТИЙ</div><h1>Мероприятия</h1>
+<p>Создавайте события и управляйте ими через веб-интерфейс. Данные сохраняются в MongoDB.</p>
+<a class="button" href="/ui/new">+ Добавить мероприятие</a></section>
+<div class="list-header"><h2>Все события</h2><span class="count">{{ events | length }}</span></div>
+{% if events %}<div class="grid">
+{% for event in events %}<article class="card">
+  <div class="card-cover"><span>EVENT</span></div>
+  <div class="card-body"><div class="location">⌖ {{ event.location }}</div>
+  <h3><a href="/ui/{{ event.id }}">{{ event.title }}</a></h3>
+  <p>{{ event.description | truncate(125) }}</p>
+  <div class="tags">{% for tag in event.tags %}<span class="tag">#{{ tag }}</span>{% endfor %}</div>
+  <a class="text-link" href="/ui/{{ event.id }}">Подробнее →</a></div>
+</article>{% endfor %}</div>
+{% else %}<section class="empty"><div class="empty-icon">✦</div><h3>Пока нет мероприятий</h3>
+<p>Создайте первое событие — оно появится здесь.</p><a class="button" href="/ui/new">Создать событие</a></section>{% endif %}
+{% endblock %}
